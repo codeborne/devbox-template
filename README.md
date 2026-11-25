@@ -42,6 +42,35 @@ changed the same lines, git leaves conflict markers. Resolve them and commit.
 
 With an SSH alias: `GITHUB_SSH=github-cb .devbox/update.sh`.
 
+## Upgrade a project from the old layout
+
+Older projects have the template as a `.devcontainer` directory, with the scripts
+`devcontainer-restart.sh`, `devcontainer-shell.sh` and `devcontainer-firewall-restart.sh` in the
+project root. Some projects have the newer name `.devbox` with the scripts inside, but no subtree.
+The steps are the same for both. Where a step says `.devcontainer`, use the name of your directory.
+
+The running devbox is not affected before step 8. Docker names the volumes after
+`COMPOSE_PROJECT_NAME`, so the volumes stay when that name stays the same.
+
+1. Copy the directory aside: `cp -a .devcontainer /tmp/devbox-old`.
+2. Remove the old files: `git rm -r .devcontainer devcontainer-*.sh`.
+3. Commit the removal. `git subtree add` refuses to run with a dirty working tree.
+4. Add the template:
+   `git subtree add --prefix=.devbox git@github.com:codeborne/devbox-template.git main --squash`
+5. Compare the copy with the new directory: `diff -r /tmp/devbox-old .devbox`.
+6. Put the settings of the project back into the new files: `COMPOSE_PROJECT_NAME` in `.env`, the
+   hosts in `allowed-domains.conf`, the ports in `inbound-ports.conf`, and the additions of the
+   project to `docker-compose.yml` (an `include:` block, volumes, ports, environment). Keep the
+   template version of the Dockerfile and the scripts, unless the project changed `TEMURIN_VERSION`.
+   Commit these edits as one commit. `update.sh` merges later template changes on top of it.
+7. Replace the old names in the rest of the project, for example in `CLAUDE.md`, the README or CI:
+   `grep -rn devcontainer --exclude-dir=.git .`. The line `ENV DEVCONTAINER=true` in the Dockerfile
+   is correct and stays.
+8. Run `.devbox/restart.sh`. The template now gives the devbox its own `node_modules` volume, so
+   run `npm ci` in the devbox after the first start.
+9. Make sure that `docker volume ls` shows no new volumes for the project name, except
+   `<name>_node-modules`. A new set of volumes means that `COMPOSE_PROJECT_NAME` changed in step 6.
+
 ## Playwright
 
 The build context is the repository root, so the image can read
