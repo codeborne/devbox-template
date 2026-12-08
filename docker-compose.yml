@@ -15,6 +15,11 @@ services:
       - NET_RAW
     volumes:
       - ..:/workspace:delegated
+      # This directory again, read-only, over the project mount. The scripts here run
+      # on the host, and init-firewall.sh runs as root with the allow-list from here.
+      # The agent in the devbox can read these files but cannot change them. Edit
+      # them on the host, and run update.sh on the host.
+      - .:/workspace/.devbox:ro
       # The devbox's own node_modules. It sits over the host's directory in the
       # bind mount, so each side installs the native bindings for its own platform.
       # Run `npm ci` inside the devbox after the lockfile changes.

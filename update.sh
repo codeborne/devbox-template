@@ -1,5 +1,6 @@
 #!/bin/sh
-# Pull the latest devbox template into this directory (from the host or the devbox).
+# Pull the latest devbox template into this directory. Run it on the host: the devbox
+# sees this directory read-only.
 #
 # The first install is `git subtree add`, see README.md. This script runs the matching
 # `git subtree pull`. It merges only what changed in the template since the last pull,

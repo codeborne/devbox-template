@@ -25,6 +25,11 @@ later `git subtree pull` merges only what changed since.
 
 All scripts live in `.devbox` and run on the host.
 
+The devbox sees `.devbox` read-only. The scripts in it run on the host, and the firewall reads
+its allow-list from it as root. Thus the agent in the devbox cannot change them. Edit these files
+on the host. A git command in the devbox that must write to `.devbox`, for example a merge that
+touches it, fails. Run that command on the host.
+
 - `.devbox/restart.sh` reads `GH_TOKEN` from 1Password, then rebuilds and
   starts the container. It needs the `op` CLI. Claude Code installs its plugin
   from GitHub with this token.
