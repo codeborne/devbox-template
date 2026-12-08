@@ -76,6 +76,20 @@ The running devbox is not affected before step 8. Docker names the volumes after
 9. Make sure that `docker volume ls` shows no new volumes for the project name, except
    `<name>_node-modules`. A new set of volumes means that `COMPOSE_PROJECT_NAME` changed in step 6.
 
+## The GitHub token
+
+The devbox gets the GitHub token as the environment variable `GH_TOKEN`. That is the simplest
+form, but an environment variable reaches every process that Claude starts, and `docker inspect`
+on the host shows it. A compose secret puts the token in the file `/run/secrets/gh_token`
+instead. Only the git credential helper then reads it, at the moment git needs it. Both forms
+are readable from a shell in the devbox, so the file form protects against leaks through child
+processes, logs and `docker inspect`, not against the agent.
+
+We keep the environment variable for now. The devbox has no Docker socket and runs on a
+single-user machine, where the gain is small. A move to the file form needs a compose `secrets:`
+block, a git credential helper in the Dockerfile in place of `gh auth setup-git`, and a
+`gh auth login --with-token` at container start if `gh` must stay logged in.
+
 ## Playwright
 
 The build context is the repository root, so the image can read
