@@ -10,6 +10,11 @@ services:
       # Repo root, so the image can install the Playwright browser that package-lock.json pins
       context: ..
       dockerfile: .devbox/Dockerfile
+    # PID 1 is `sleep infinity`, which never reaps orphaned processes. Each finished
+    # child whose parent is gone stays a zombie and holds a PID, and enough of them
+    # stop every new process with EAGAIN. init: true runs tini as PID 1: it reaps
+    # them and forwards SIGTERM from `docker stop` to the entrypoint.
+    init: true
     cap_add:
       - NET_ADMIN
       - NET_RAW
