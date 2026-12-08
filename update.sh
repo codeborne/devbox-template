@@ -17,4 +17,9 @@ REPO="${GITHUB_SSH:-git@github.com}:codeborne/devbox-template.git"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(git -C "$DIR" rev-parse --show-toplevel)"
 cd "$ROOT"
+# git subtree checks for a clean tree with `git diff-index`, which trusts the stat data
+# in the index and does not refresh it. The devbox shares .git with the host and sees
+# other inode and ctime values, so a commit made in the devbox leaves stat data that the
+# host reads as modifications, and the pull stops although `git status` is clean.
+git update-index -q --refresh
 exec git subtree pull --prefix="${DIR#"$ROOT"/}" "$REPO" main --squash -m "Update the devbox from the template"
